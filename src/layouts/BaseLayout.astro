@@ -1,0 +1,77 @@
+---
+import "../styles/global.css";
+import { SHOW } from "../podcast.config";
+
+interface Props {
+	title: string;
+	description?: string;
+	ogImage?: string;
+}
+
+const { title, description, ogImage } = Astro.props;
+const fullTitle = title === SHOW.title ? title : `${title} — ${SHOW.title}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+
+const navLinks = [
+	{ href: "/podcast", label: "Podcast" },
+];
+
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="canonical" href={canonicalURL} />
+		<meta name="generator" content={Astro.generator} />
+		<title>{fullTitle}</title>
+		{description && <meta name="description" content={description} />}
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalURL} />
+		{description && <meta property="og:description" content={description} />}
+		{ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).toString()} />}
+		<link
+			rel="alternate"
+			type="application/rss+xml"
+			title={`${SHOW.title} — RSS`}
+			href="/podcast/feed.xml"
+		/>
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="site-header-inner">
+				<a href="/" class="site-brand">{SHOW.title}</a>
+				<nav class="site-nav" aria-label="Primary">
+					{
+						navLinks.map((link) => {
+							const linkPath = link.href.replace(/\/$/, "") || "/";
+							const isCurrent =
+								linkPath === currentPath ||
+								(linkPath !== "/" && currentPath.startsWith(linkPath + "/"));
+							return (
+								<a href={link.href} aria-current={isCurrent ? "page" : undefined}>
+									{link.label}
+								</a>
+							);
+						})
+					}
+				</nav>
+			</div>
+		</header>
+		<main>
+			<slot />
+		</main>
+		<footer class="site-footer">
+			<div class="site-footer-inner">
+				<span>© {new Date().getFullYear()} {SHOW.author}</span>
+				<span>
+					<a href="/podcast/feed.xml">RSS</a>
+				</span>
+			</div>
+		</footer>
+	</body>
+</html>

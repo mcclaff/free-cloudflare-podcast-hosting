@@ -1,0 +1,14 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SHOW } from "../podcast.config";
+---
+
+<BaseLayout title={SHOW.title} description={SHOW.description}>
+	<section class="prose home">
+		<h1>{SHOW.title}</h1>
+		<p>{SHOW.description}</p>
+		<p>
+			<a href="/podcast">Browse episodes →</a>
+		</p>
+	</section>
+</BaseLayout>

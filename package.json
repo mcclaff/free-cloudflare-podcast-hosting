@@ -1,0 +1,35 @@
+{
+  "name": "free-cloudflare-podcast-hosting",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-host your podcast on Cloudflare for ~$0/month. Astro + Workers + R2 + D1.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro build && sh scripts/with-env.sh wrangler dev",
+    "deploy": "astro build && sh scripts/with-env.sh wrangler deploy",
+    "astro": "astro",
+    "cf-typegen": "sh scripts/with-env.sh wrangler types",
+    "check": "astro build && tsc && sh scripts/with-env.sh wrangler deploy --dry-run",
+    "upload-r2": "sh scripts/with-env.sh node scripts/upload-to-r2.mjs",
+    "db:create": "sh scripts/with-env.sh wrangler d1 create podcast-analytics",
+    "db:migrate": "sh scripts/with-env.sh wrangler d1 migrations apply podcast-analytics --remote",
+    "db:migrate:local": "sh scripts/with-env.sh wrangler d1 migrations apply podcast-analytics --local",
+    "db:query": "sh scripts/with-env.sh wrangler d1 execute podcast-analytics --remote --command"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.6.13",
+    "@astrojs/mdx": "^4.3.13",
+    "@astrojs/sitemap": "^3.6.1",
+    "astro": "^5.18.1",
+    "marked": "^18.0.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.80.0"
+  }
+}

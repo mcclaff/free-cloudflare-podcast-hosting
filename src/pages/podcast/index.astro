@@ -1,0 +1,67 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SHOW } from "../../podcast.config";
+
+const episodes = (
+	await getCollection("episodes", ({ data }) => !data.draft)
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const dateFmt = new Intl.DateTimeFormat("en-US", {
+	year: "numeric",
+	month: "short",
+	day: "numeric",
+});
+
+function formatDuration(seconds: number): string {
+	const h = Math.floor(seconds / 3600);
+	const m = Math.floor((seconds % 3600) / 60);
+	if (h > 0) return `${h}h ${m}m`;
+	return `${m}m`;
+}
+
+// Fill these in once you've submitted to Apple & Spotify. Leave the strings
+// empty to hide the corresponding link.
+const APPLE_PODCASTS_URL = "";
+const SPOTIFY_URL = "";
+---
+
+<BaseLayout title={SHOW.title} description={SHOW.description} ogImage="/podcast/cover.jpg">
+	<header class="podcast-hero">
+		<img src="/podcast/cover.jpg" alt={`${SHOW.title} cover art`} />
+		<div>
+			<h1>{SHOW.title}</h1>
+			<p>{SHOW.description}</p>
+			<p class="podcast-links">
+				{APPLE_PODCASTS_URL && <a href={APPLE_PODCASTS_URL} rel="noopener">Apple Podcasts</a>}
+				{APPLE_PODCASTS_URL && SPOTIFY_URL && " · "}
+				{SPOTIFY_URL && <a href={SPOTIFY_URL} rel="noopener">Spotify</a>}
+				{(APPLE_PODCASTS_URL || SPOTIFY_URL) && " · "}
+				<a href="/podcast/feed.xml">RSS</a>
+			</p>
+		</div>
+	</header>
+	{
+		episodes.length === 0 ? (
+			<p class="prose">No episodes published yet.</p>
+		) : (
+			<ul class="episode-list">
+				{episodes.map((ep) => (
+					<li>
+						<a href={`/podcast/${ep.id}`}>
+							<span class="episode-num">EP{ep.data.episode}</span>
+							<div class="episode-body">
+								<h2>{ep.data.title}</h2>
+								<span class="meta">
+									{dateFmt.format(ep.data.pubDate)} ·{" "}
+									{formatDuration(ep.data.durationSeconds)}
+									{ep.data.guest && <> · {ep.data.guest}</>}
+								</span>
+							</div>
+						</a>
+					</li>
+				))}
+			</ul>
+		)
+	}
+</BaseLayout>

@@ -1,0 +1,46 @@
+// Copy this to `wrangler.json` and fill in the placeholders below.
+// Keep your real wrangler.json out of version control if it contains a database_id
+// you'd rather not publish (it's technically not secret, but not everyone wants it public).
+{
+	// Pick something URL-safe and memorable. This becomes part of your workers.dev
+	// preview URL (e.g. my-podcast.your-account.workers.dev).
+	"name": "my-podcast",
+
+	// Bump this forward to use newer Workers runtime features. The above is a
+	// recent stable date; see https://developers.cloudflare.com/workers/configuration/compatibility-dates/
+	"compatibility_date": "2026-04-16",
+	"compatibility_flags": ["nodejs_compat"],
+
+	// These two entries tell wrangler how to bundle the Astro output — don't edit unless you know why.
+	"main": "./dist/_worker.js/index.js",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS"
+	},
+
+	// R2 — holds your MP3s (and anything else you want the worker to stream).
+	// Create the bucket with: npx wrangler r2 bucket create <bucket_name>
+	"r2_buckets": [
+		{
+			"binding": "PODCAST",
+			"bucket_name": "my-podcast-audio"
+		}
+	],
+
+	// D1 — per-request download log. Queried for dashboards / analytics.
+	// Create it with: npm run db:create    (then paste the returned database_id below)
+	// Apply schema:   npm run db:migrate
+	"d1_databases": [
+		{
+			"binding": "DOWNLOADS_DB",
+			"database_name": "podcast-analytics",
+			"database_id": "PASTE-YOUR-DATABASE-ID-HERE",
+			"migrations_dir": "migrations"
+		}
+	],
+
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true
+}

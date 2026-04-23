@@ -1,0 +1,39 @@
+# build output
+dist/
+
+# generated types
+.astro/
+worker-configuration.d.ts
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables — never commit
+.env
+.env.*
+!.env.example
+
+# local wrangler state
+.wrangler/
+
+# your real wrangler config (keep the .example.jsonc version in git)
+wrangler.json
+
+# macOS
+.DS_Store
+
+# editor
+.idea/
+.vscode/
+
+# podcast media — big files, upload to R2 instead of committing
+podcast-assets/*.mp3
+podcast-assets/*.m4a
+podcast-assets/cover.*
+podcast-assets/*.chapters.json
